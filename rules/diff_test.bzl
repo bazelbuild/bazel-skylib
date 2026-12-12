@@ -124,6 +124,19 @@ if ! diff "$RF1" "$RF2"; then
   echo >&2 "FAIL: files \"{file1}\" and \"{file2}\" differ. "{fail_msg}
   exit 1
 fi
+# Write the passing report here: without one, Bazel generates a report from the
+# test log after the test has run, as a second spawn (generate-xml.sh).
+if [[ -n "${{XML_OUTPUT_FILE:-}}" ]]; then
+  name="$(printf '%s' "${{TEST_TARGET:-}}" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')"
+  cat >"$XML_OUTPUT_FILE" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="$name" tests="1" failures="0" errors="0">
+    <testcase name="$name" status="run"></testcase>
+  </testsuite>
+</testsuites>
+EOF
+fi
 """.format(
                 fail_msg = shell.quote(ctx.attr.failure_message),
                 file1 = _runfiles_path(ctx.file.file1),
