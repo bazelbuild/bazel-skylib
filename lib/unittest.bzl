@@ -222,6 +222,28 @@ _action_retrieving_aspect = aspect(
     implementation = _action_retrieving_aspect_impl,
 )
 
+# Before Bazel 9, coverage_common.instrumented_files_info always registers a baseline
+# coverage action, which crashes an analysis test under `bazel coverage`.
+# attr.label_list_dict first ships in Bazel 9, so it marks the releases where it is safe.
+_CAN_REPORT_OWN_INSTRUMENTED_FILES = hasattr(attr, "label_list_dict")
+
+def _with_own_instrumented_files(impl):
+    """Wraps an analysis test implementation so the test reports no instrumented files.
+
+    Without its own InstrumentedFilesInfo, Bazel forwards the instrumented files of
+    every dependency, so under `bazel coverage` the test would depend on the coverage
+    outputs of the target under test and build it, although the test only analyzes it.
+    """
+
+    def _impl(ctx):
+        providers = impl(ctx)
+        own = coverage_common.instrumented_files_info(ctx)
+        if type(providers) != "list" or any([type(provider) == type(own) for provider in providers]):
+            return providers
+        return providers + [own]
+
+    return _impl
+
 # TODO(cparsons): Provide more full documentation on analysis testing in README.
 def _make_analysis_test(
         impl,
@@ -297,7 +319,7 @@ def _make_analysis_test(
     )
 
     return rule(
-        impl,
+        _with_own_instrumented_files(impl) if _CAN_REPORT_OWN_INSTRUMENTED_FILES else impl,
         doc = doc,
         attrs = attrs,
         fragments = fragments,

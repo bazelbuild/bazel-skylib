@@ -308,6 +308,40 @@ inspect_output_dirs_test = analysistest.make(
     },
 )
 
+########################################
+####### coverage_forwarding_test #######
+########################################
+def _instrumented_fake_rule(ctx):
+    return [coverage_common.instrumented_files_info(ctx, source_attributes = ["srcs"])]
+
+instrumented_fake_rule = rule(
+    implementation = _instrumented_fake_rule,
+    attrs = {"srcs": attr.label_list(allow_files = True)},
+)
+
+def _analyzes_instrumented_target_test(ctx):
+    env = analysistest.begin(ctx)
+    return analysistest.end(env)
+
+analyzes_instrumented_target_test = analysistest.make(_analyzes_instrumented_target_test)
+
+def _coverage_forwarding_test(ctx):
+    """Test that an analysis test does not forward the instrumented files of its target under test."""
+    env = analysistest.begin(ctx)
+
+    # analysistest only reports its own InstrumentedFilesInfo on Bazel 9 and later.
+    if not hasattr(attr, "label_list_dict"):
+        return analysistest.end(env)
+    target_under_test = analysistest.target_under_test(env)
+    asserts.true(env, InstrumentedFilesInfo in target_under_test, "analysis test should provide its own InstrumentedFilesInfo")
+    if InstrumentedFilesInfo in target_under_test:
+        info = target_under_test[InstrumentedFilesInfo]
+        asserts.equals(env, [], info.instrumented_files.to_list())
+        asserts.equals(env, [], info.metadata_files.to_list())
+    return analysistest.end(env)
+
+coverage_forwarding_test = analysistest.make(_coverage_forwarding_test)
+
 def _loading_phase_test(env):
     loadingtest.equals(env, "self_glob", ["unittest_tests.bzl"], native.glob(["unittest_tests.bzl"]))
 
@@ -382,6 +416,21 @@ def unittest_passing_tests_suite():
     )
     inspect_output_dirs_fake_rule(
         name = "inspect_output_dirs_fake_target",
+        tags = ["manual"],
+    )
+
+    coverage_forwarding_test(
+        name = "coverage_forwarding_test",
+        target_under_test = ":coverage_forwarding_analysis_test",
+    )
+    analyzes_instrumented_target_test(
+        name = "coverage_forwarding_analysis_test",
+        target_under_test = ":coverage_forwarding_fake_target",
+        tags = ["manual"],
+    )
+    instrumented_fake_rule(
+        name = "coverage_forwarding_fake_target",
+        srcs = ["unittest_tests.bzl"],
         tags = ["manual"],
     )
 
