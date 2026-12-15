@@ -308,6 +308,37 @@ inspect_output_dirs_test = analysistest.make(
     },
 )
 
+###################################
+####### shared_config_test ########
+###################################
+_SHARED_CONFIG_SETTINGS = {
+    "//command_line_option:minimum_os_version": "1234.5678",
+}
+
+_shared_config_transition = transition(
+    implementation = lambda _settings, _attr: _SHARED_CONFIG_SETTINGS,
+    inputs = [],
+    outputs = _SHARED_CONFIG_SETTINGS.keys(),
+)
+
+def _shared_config_test(ctx):
+    """Test verifying that config_settings reuse the configuration a plain transition gives."""
+    env = analysistest.begin(ctx)
+    asserts.equals(
+        env,
+        ctx.attr.plain[0][_OutputDirInfo].bin_path,
+        analysistest.target_under_test(env)[_OutputDirInfo].bin_path,
+    )
+    return analysistest.end(env)
+
+shared_config_test = analysistest.make(
+    _shared_config_test,
+    attrs = {
+        "plain": attr.label(cfg = _shared_config_transition),
+    },
+    config_settings = _SHARED_CONFIG_SETTINGS,
+)
+
 def _loading_phase_test(env):
     loadingtest.equals(env, "self_glob", ["unittest_tests.bzl"], native.glob(["unittest_tests.bzl"]))
 
@@ -383,6 +414,12 @@ def unittest_passing_tests_suite():
     inspect_output_dirs_fake_rule(
         name = "inspect_output_dirs_fake_target",
         tags = ["manual"],
+    )
+
+    shared_config_test(
+        name = "shared_config_test",
+        target_under_test = ":inspect_output_dirs_fake_target",
+        plain = ":inspect_output_dirs_fake_target",
     )
 
     loading_env = loadingtest.make("selftest")

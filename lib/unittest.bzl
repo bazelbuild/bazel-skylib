@@ -222,6 +222,20 @@ _action_retrieving_aspect = aspect(
     implementation = _action_retrieving_aspect_impl,
 )
 
+_ANALYSIS_TEST_ONLY_PREFIXES = [
+    "//command_line_option:allow_analysis_failures",
+    "//command_line_option:experimental_",
+    "//command_line_option:incompatible_",
+]
+
+def _needs_analysis_test_transition(settings):
+    """Returns whether only analysis_test_transition may set these settings."""
+    return any([
+        str(key).startswith(prefix)
+        for key in settings
+        for prefix in _ANALYSIS_TEST_ONLY_PREFIXES
+    ])
+
 # TODO(cparsons): Provide more full documentation on analysis testing in README.
 def _make_analysis_test(
         impl,
@@ -284,11 +298,18 @@ def _make_analysis_test(
         changed_settings["//command_line_option:allow_analysis_failures"] = "True"
 
     target_attr_kwargs = {}
-    if changed_settings:
-        test_transition = analysis_test_transition(
+    if changed_settings and _needs_analysis_test_transition(changed_settings):
+        target_attr_kwargs["cfg"] = analysis_test_transition(
             settings = changed_settings,
         )
-        target_attr_kwargs["cfg"] = test_transition
+    elif changed_settings:
+        # A plain transition lets the target under test share its configuration with
+        # ordinary builds that set the same flags, instead of forking a new one.
+        target_attr_kwargs["cfg"] = transition(
+            implementation = lambda _settings, _attr: changed_settings,
+            inputs = [],
+            outputs = list(changed_settings.keys()),
+        )
 
     attrs["target_under_test"] = attr.label(
         aspects = [_action_retrieving_aspect] + extra_target_under_test_aspects,
