@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Skylib module reexporting deprecated set algorithms."""
+"""Skylib module reexporting common hash-set algorithms."""
 
 load(":new_sets.bzl", _sets = "sets")
 
