@@ -142,5 +142,5 @@ def copy_file(name, src, out, is_executable = False, allow_symlink = False, **kw
         out = out,
         is_executable = is_executable,
         allow_symlink = allow_symlink,
-        **kwargs
+        **kwargs,
     )
