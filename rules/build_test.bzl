@@ -115,12 +115,12 @@ def build_test(name, targets, **kwargs):
             cmd = "touch $@",
             cmd_bat = "type nul > $@",
             tags = genrule_tags,
-            **genrule_args
+            **genrule_args,
         )
 
     _empty_test(
         name = name,
         data = test_data,
         size = kwargs.pop("size", "small"),  # Default to small for test size
-        **kwargs
+        **kwargs,
     )

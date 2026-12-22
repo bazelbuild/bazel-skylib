@@ -153,5 +153,5 @@ def copy_directory(name, src, out, **kwargs):
         name = name,
         src = src,
         out = out,
-        **kwargs
+        **kwargs,
     )
