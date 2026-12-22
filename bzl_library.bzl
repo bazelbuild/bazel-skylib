@@ -42,5 +42,5 @@ def bzl_library(name, **kwargs):
         exec_compatible_with = [],
         features = [],
         target_compatible_with = [],
-        **kwargs
+        **kwargs,
     )

@@ -54,7 +54,7 @@ def failure_test(*, name, impl, rule, **kwargs):
     util.helper_target(
         rule,
         name = subject_name,
-        **kwargs
+        **kwargs,
     )
 
     analysis_test(

@@ -52,7 +52,7 @@ def _as_extension(macro, doc = None):
 
     return module_extension(
         implementation = _ext_impl,
-        **kwargs
+        **kwargs,
     )
 
 def _use_all_repos(module_ctx, reproducible = False):
@@ -111,7 +111,7 @@ def _use_all_repos(module_ctx, reproducible = False):
     return extension_metadata(
         root_module_direct_deps = "all" if root_module_has_non_dev_dependency else [],
         root_module_direct_dev_deps = [] if root_module_has_non_dev_dependency else "all",
-        **extension_metadata_kwargs
+        **extension_metadata_kwargs,
     )
 
 modules = struct(
