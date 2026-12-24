@@ -48,3 +48,16 @@ genrule(
     ],
     cmd = "echo -n 'potato' > $(execpath a-gen.txt) && echo -n 'potato' > $(execpath aa-gen.txt)",
 )
+
+# A passing diff_test writes its own JUnit report, so Bazel need not generate one.
+sh_test(
+    name = "diff_test_report_test",
+    srcs = ["diff_test_report_test.sh"],
+    args = ["$(rootpath :same_src_src)"],
+    data = [":same_src_src"],
+    # On Windows the test is a batch file that writes no report.
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
