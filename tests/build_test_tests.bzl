@@ -15,6 +15,7 @@
 """Unit tests for build_test.bzl."""
 
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//rules:build_test.bzl", "build_test")
 
 # buildifier: disable=unnamed-macro
@@ -40,4 +41,17 @@ def build_test_test_suite():
     build_test(
         name = "build_test__test",
         targets = [":build_test__build_target"],
+    )
+
+    # The test writes its own JUnit report, so Bazel need not generate one.
+    sh_test(
+        name = "build_test__report_test",
+        srcs = ["build_test_report_test.sh"],
+        args = ["$(rootpath :build_test__test)"],
+        data = [":build_test__test"],
+        # On Windows the test is a batch file that writes no report.
+        target_compatible_with = select({
+            "@platforms//os:windows": ["@platforms//:incompatible"],
+            "//conditions:default": [],
+        }),
     )
