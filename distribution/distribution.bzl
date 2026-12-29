@@ -28,5 +28,5 @@ def remove_internal_only(name, src, out, **kwargs):
         srcs = [src],
         outs = [out],
         cmd = "sed -e '/### INTERNAL ONLY/,$$d' $< >$@",
-        **kwargs
+        **kwargs,
     )

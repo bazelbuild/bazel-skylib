@@ -97,7 +97,7 @@ def write_file(
             content = content,
             out = out,
             newline = newline or "auto",
-            **kwargs
+            **kwargs,
         )
     else:
         _write_file(
@@ -105,5 +105,5 @@ def write_file(
             content = content,
             out = out,
             newline = newline or "auto",
-            **kwargs
+            **kwargs,
         )
