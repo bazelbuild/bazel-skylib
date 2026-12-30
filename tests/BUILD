@@ -94,6 +94,19 @@ sh_test(
 )
 
 sh_test(
+    name = "build_test_e2e_test",
+    srcs = ["build_test_test.sh"],
+    data = [
+        ":unittest.bash",
+        "//lib:dicts",
+        "//lib:new_sets",
+        "//rules:build_test",
+        "@bazel_tools//tools/bash/runfiles",
+    ],
+    tags = ["local"],
+)
+
+sh_test(
     name = "common_settings_e2e_test",
     srcs = ["common_settings_test.sh"],
     data = [

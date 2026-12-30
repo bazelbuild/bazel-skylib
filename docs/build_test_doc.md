@@ -18,6 +18,10 @@ This works not by an instance of this test failing, but instead by
 the targets it depends on failing to build, and hence failing
 the attempt to run this test.
 
+The targets are built when this test is requested, directly or through a
+pattern or a test_suite. They are not built for another target that has
+this test in its `data`.
+
 Typical usage:
 
 ```
